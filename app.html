@@ -296,11 +296,11 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
                   <span class="{{p.phClass}}" style="{{p.thumbStyle}}"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="{{p.icon}}" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
                   <div style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0">
                     <span style="font-size: 16px; font-weight: 800">{{p.title}}</span>
-                    <span style="font-size: 12px; color: #767676">{{p.when}} · {{p.area}}</span>
+                    <span style="font-size: 12px; color: #767676">{{p.when}} · {{p.area}} · {{p.why}}</span>
                   </div>
                   <span style="font-size: 15px; font-weight: 800; white-space: nowrap; color: #3D4A23">{{p.priceLabel}}</span>
                 </div>
-                <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #333333; background: #F6F6F3; border-radius: 14px; padding: 10px 12px"><strong style="color: #111111">Why this:</strong> {{p.why}}</p>
+                
                 <sc-if value="{{p.hasBuddy}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #DCFF7A"><span style="{{p.buddyAv}}">{{p.buddyInit}}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 11px; font-weight: 700">Suggested buddy</span><span style="font-size: 14px; font-weight: 800">{{p.buddyName}}</span></span><button type="button" class="w-btn" onClick="{{p.reqBuddy}}" style="{{p.buddyBtnStyle}}">{{p.buddyBtn}}</button></div></sc-if>
                 <button type="button" class="w-btn" onClick="{{p.open}}" style="font: inherit; font-size: 14px; font-weight: 800; padding: 13px; border-radius: 999px; border: 0; background: #FFFFFF; color: #111111; box-shadow: 0 1px 0 rgba(0,0,0,.04); cursor: pointer">View details</button>
               </div>
@@ -973,8 +973,8 @@ class Component extends DCLogic {
         .sort((x, y) => y.score - x.score || x.km - y.km)
         .slice(0, 3)
         .map((p) => {
-          const why = ['📍 ' + (p.km < 1 ? '<1' : Math.round(p.km)) + ' km away', '🕒 ' + D.WEEK[p.day].d + ' ' + p.slots[0]];
-          if (p.iOk && likes.length) why.push('♥ ' + ({ Run: 'Running', Meditate: 'Meditation', Hike: 'Hiking', Massage: 'Massage & Spa', Defense: 'Self-defense' }[p.type] || p.type));
+          const why = [(p.km < 1 ? '<1' : Math.round(p.km)) + ' km away'];
+          if (false) why.push(' + ({ Run: 'Running', Meditate: 'Meditation', Hike: 'Hiking', Massage: 'Massage & Spa', Defense: 'Self-defense' }[p.type] || p.type));
           const wantB = s.mBuddy !== false; const bp = p.bdy ? D.PEOPLE[p.bdy] : null;
           return Object.assign({}, p, { why: why.join(' · '), hasBuddy: wantB && !!bp, buddyName: bp ? bp.n + ' · ' + bp.from : '', buddyInit: bp ? bp.n.charAt(0) : '', buddyAv: bp ? 'width: 30px; height: 30px; flex: none; border-radius: 999px; background: ' + bp.c + '; background: var(--av-' + p.bdy + ') center/cover; color: transparent; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center' : '', buddyReqd: !!s.soloBuddy[p.id], buddyBtn: s.soloBuddy[p.id] ? '✓ Requested' : 'Request buddy', buddyBtnStyle: 'font: inherit; flex: none; font-size: 13px; font-weight: 800; padding: 9px 14px; border-radius: 999px; cursor: pointer; ' + (s.soloBuddy[p.id] ? 'border: 1.5px solid #111111; background: transparent; color: #111111' : 'border: 0; background: #111111; color: #DCFF7A'), reqBuddy: () => this.setState({ soloBuddy: Object.assign({}, this.state.soloBuddy, { [p.id]: !this.state.soloBuddy[p.id] }) }), open: () => { p.open(); } });
         });
@@ -1262,7 +1262,7 @@ class Component extends DCLogic {
         { k: 'Payment', v: (sel.price === 0 ? 'Free' : sel.priceLabel + ' all-in') + (sel.foreignCard === true ? ' · foreign cards OK' : ' · foreign cards: Unknown'), icon: 'M4 7h16v10H4zM4 10h16M8 14h3' },
         { k: 'Booking', v: 'Reserve via the Luma link during the pilot · confirmation in English', icon: 'M5 6.5h14v13H5zM5 10.5h14M9 4.5v4M15 4.5v4' }
       ],
-      whoAvatars: goingKeys.map((k) => { const pp = D.PEOPLE[k]; return { initial: pp.n.charAt(0), style: 'width: 34px; height: 34px; flex: none; border-radius: 999px; background: ' + pp.c + '; color: #111111; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #111111; margin-left: -8px' }; }),
+      whoAvatars: goingKeys.map((k) => { const pp = D.PEOPLE[k]; return { initial: pp.n.charAt(0), style: 'width: 34px; height: 34px; flex: none; border-radius: 999px; background: ' + pp.c + '; background: var(--av-' + k + ') center/cover; color: transparent; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF; margin-left: -8px' }; }),
       whoLabel: goingKeys.length ? goingKeys.map((k) => D.PEOPLE[k].n).join(', ') + (goingKeys.length === 1 ? ' is' : ' are') + ' going from WELLS' : 'Be the first from WELLS to join this one',
       buddyPressed: buddyOn ? 'true' : 'false',
       buddyLabel: buddyOn ? '✓ Buddy request on · we’ll pair you' : 'Going solo? Find me a buddy' + (sel.buddyDeal ? ' · 10% off' : ''),
@@ -1280,7 +1280,7 @@ class Component extends DCLogic {
       payNow: () => this.setState({ checkout: false, applied: Object.assign({}, s.applied, { [sel.id]: chosenSlot }), sheet: true }),
       showSheet: s.sheet, sheetWhen: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov, ' + (s.applied[sel.id] || chosenSlot),
       closeSheet: () => this.setState({ sheet: false }),
-      ...(() => { const bk = goingKeys[0] || 'lucas'; const pp = D.PEOPLE[bk]; return { hasBuddyMatch: buddyOn, bmName: pp.n + ' · ' + pp.from, bmInitial: pp.n.charAt(0), bmAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', openBuddyChat: () => this.setState({ sheet: false, chatWith: bk, chatProg: sel.id }) }; })(),
+      ...(() => { const bk = goingKeys[0] || 'lucas'; const pp = D.PEOPLE[bk]; return { hasBuddyMatch: buddyOn, bmName: pp.n + ' · ' + pp.from, bmInitial: pp.n.charAt(0), bmAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; background: var(--av-' + bk + ') center/cover; color: transparent; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', openBuddyChat: () => this.setState({ sheet: false, chatWith: bk, chatProg: sel.id }) }; })(),
       stats: [{ k: 'Sessions', v: String(Object.keys(s.applied).length) }, { k: 'Buddies', v: String(Object.keys(s.buddyReq).length) }, { k: 'Badges', v: String(badgeList.filter((b) => b.on).length) }],
       badges: badgeList.map((b) => Object.assign({}, b, {
         style: 'border-radius: 18px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; ' + (b.on ? 'background: #111111; color: #FFFFFF' : 'background: #F6F6F3; border: 0; color: #111111'),
@@ -1392,7 +1392,7 @@ const T={
 const PH={'Message…':['输入消息…','Nhắn tin…','메시지 입력…'],'Search yoga, Seongsu, host…':['搜索瑜伽、圣水、主持人…','Tìm yoga, Seongsu, host…','요가, 성수, 호스트 검색…'],'What do you feel like doing? e.g. easy yoga this weekend in English, not alone':['你想做什么？例：这周末用英语上的轻松瑜伽，不想一个人','Bạn muốn làm gì? VD: yoga nhẹ cuối tuần bằng tiếng Anh, không đi một mình','하고 싶은 걸 적어주세요. 예: 이번 주말 영어로 하는 쉬운 요가, 혼자 말고'],'Share a tip, a question, or ask who wants to go together':['分享小贴士、提问，或找人一起去','Chia sẻ mẹo, đặt câu hỏi hoặc rủ người đi cùng','팁이나 질문을 남기거나 같이 갈 사람을 찾아보세요']};
 const DAY={Mon:['周一','T2','월'],Tue:['周二','T3','화'],Wed:['周三','T4','수'],Thu:['周四','T5','목'],Fri:['周五','T6','금'],Sat:['周六','T7','토'],Sun:['周日','CN','일'],Monday:['周一','Thứ Hai','월요일'],Tuesday:['周二','Thứ Ba','화요일'],Wednesday:['周三','Thứ Tư','수요일'],Thursday:['周四','Thứ Năm','목요일'],Friday:['周五','Thứ Sáu','금요일'],Saturday:['周六','Thứ Bảy','토요일'],Sunday:['周日','Chủ Nhật','일요일']};
 const MON={Nov:11,Dec:12};
-const RX=[[/^Hi! I’m (.+) 👋 I’m going to (.+) too\.$/,['嗨！我是 $1 👋 我也要去 $2。','Chào! Mình là $1 👋 Mình cũng đi $2.','안녕하세요! $1이에요 👋 저도 $2에 가요.']],[/^You're in, (.+)\.$/,['预约成功，$1！','Đã đặt xong, $1!','예약 완료, $1님!']],[/^📍 (.+) km away$/,['📍 $1 公里','📍 cách $1 km','📍 $1km 거리']],[/^with (.+)$/,['$1 老师','cùng $1','$1 강사']],[/^(\d+) min$/,['$1 分钟','$1 phút','$1분']],[/^(\d+) min walk$/,['步行 $1 分钟','đi bộ $1 phút','도보 $1분']],[/^(.+) Stn exit (\d+)$/,['$1站 $2号出口','Ga $1 lối $2','$1역 $2번 출구']],[/^(\d+) replies$/,['$1 条回复','$1 trả lời','댓글 $1개']],[/^(₩[\d,]+) all-in$/,['$1 全包','$1 trọn gói','$1 (모두 포함)']],[/^foreign cards OK$/,['可用外国卡','nhận thẻ nước ngoài','해외 카드 가능']],[/^(.+) are going from WELLS$/,['$1 通过 WELLS 参加','$1 đi cùng WELLS','$1 님이 WELLS로 참여해요']],
+const RX=[[/^Hi! I’m (.+) 👋 I’m going to (.+) too\.$/,['嗨！我是 $1 👋 我也要去 $2。','Chào! Mình là $1 👋 Mình cũng đi $2.','안녕하세요! $1이에요 👋 저도 $2에 가요.']],[/^You're in, (.+)\.$/,['预约成功，$1！','Đã đặt xong, $1!','예약 완료, $1님!']],[/^(.+) km away$/,['$1 公里','cách $1 km','$1km 거리']],[/^with (.+)$/,['$1 老师','cùng $1','$1 강사']],[/^(\d+) min$/,['$1 分钟','$1 phút','$1분']],[/^(\d+) min walk$/,['步行 $1 分钟','đi bộ $1 phút','도보 $1분']],[/^(.+) Stn exit (\d+)$/,['$1站 $2号出口','Ga $1 lối $2','$1역 $2번 출구']],[/^(\d+) replies$/,['$1 条回复','$1 trả lời','댓글 $1개']],[/^(₩[\d,]+) all-in$/,['$1 全包','$1 trọn gói','$1 (모두 포함)']],[/^foreign cards OK$/,['可用外国卡','nhận thẻ nước ngoài','해외 카드 가능']],[/^(.+) are going from WELLS$/,['$1 通过 WELLS 参加','$1 đi cùng WELLS','$1 님이 WELLS로 참여해요']],
 [/^(\d+) members$/,['$1 名成员','$1 thành viên','멤버 $1명']],[/^(\d+)\/(\d+) going$/,['$1/$2 人参加','$1/$2 người đi','$1/$2명 참가']],[/^Show (\d+) programs?$/,['显示 $1 个课程','Xem $1 chương trình','프로그램 $1개 보기']],[/^(\d+) programs? this week$/,['本周 $1 个课程','$1 chương trình tuần này','이번 주 프로그램 $1개']],[/^Your (\d+) match(es)?$/,['你的 $1 个匹配','$1 lớp phù hợp','매칭 $1개']],[/^Apply$/,['报名','Đăng ký','신청']],[/^(\d+) going$/,['$1 人参加','$1 người đi','$1명 참가']]];
 const LANG={'中文':0,'Tiếng Việt':1,'한국어':2};
 function seg(t,li){const r=T[t];if(r)return r[li];
