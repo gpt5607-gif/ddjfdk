@@ -442,13 +442,7 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
               <span style="font-size: 14px; color: #333333; line-height: 1.4">{{whoLabel}}</span>
             </div>
             <button type="button" class="w-btn" onClick="{{toggleBuddy}}" aria-pressed="{{buddyPressed}}" style="{{buddyStyle}}">{{buddyLabel}}</button>
-            <sc-if value="{{hasSelCircle}}" hint-placeholder-val="{{ false }}">
-              <button type="button" class="w-btn w-card" onClick="{{openSelCircle}}" style="font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid #ECECEC; background: #F6F6F3; color: #111111">
-                <span style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: #DCFF7A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M8 11a3 3 0 1 0 0-.01M16.5 11.5a2.5 2.5 0 1 0 0-.01M3 19.5c.6-2.8 2.6-4.5 5-4.5s4.4 1.7 5 4.5M13.5 16.2c.9-.8 1.9-1.2 3-1.2 2 0 3.6 1.4 4 3.8" stroke="#111111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-                <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 12px; color: #767676">Part of a circle — keep going after this</span></span>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#3D4A23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              </button>
-            </sc-if>
+            
           </div>
           
           <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: #F6F6F3; border-top: 1px solid #ECECEC; border-bottom: 1px solid #ECECEC">
@@ -602,7 +596,8 @@ html,body{margin:0;min-height:100%;background:#EDEDEA}
         </div>
       </sc-if>
 
-      <sc-if value="{{isBuddies}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{isChatList}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{chatList}}" as="cl" hint-placeholder-count="2"><button type="button" class="w-btn" onClick="{{cl.open}}" style="font: inherit; text-align: left; display: flex; gap: 12px; align-items: center; background: #F6F6F3; border: 1px solid #ECECEC; border-radius: 18px; padding: 12px 14px; cursor: pointer; color: #111111"><span style="{{cl.avStyle}}">{{cl.initial}}</span><span style="display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0"><span style="font-size: 15px; font-weight: 700">{{cl.name}} <span style="font-size: 12px; color: #767676; font-weight: 500">· {{cl.prog}}</span></span><span style="font-size: 13px; color: #767676; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{cl.last}}</span></span></button></sc-for><span style="font-size: 12px; color: #9A9A9A">Chats open when you send a buddy request or book with a buddy.</span></div></sc-if>
+        <sc-if value="{{isBuddies}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 12px">
           <div style="background: #DFE7D2; border-radius: 20px; padding: 14px 16px; font-size: 14px; line-height: 1.5; color: #2A3D17"><strong>Going solo?</strong> Team up with someone heading to the same session. You'll meet at the entrance with your WELLS host.</div>
           <div class="w-stagger" style="display: flex; flex-direction: column; gap: 10px">
@@ -745,7 +740,7 @@ class Component extends DCLogic {
       type: 'All', must: { english: false, beginner: false, card: false, solo: false, women: false, budget: false, buddy: false }, area: 'All', purposes: {}, rsvp: {}, creator: false,
       view: 'list', pinId: 'p1', query: '', ran: false, parsed: null,
       slot: {}, applied: {}, saved: {}, sheet: false, circles: {},
-      dq: '', showFilters: false, stack: [], commTab: 'circles', circleId: null, going: {},
+      dq: '', showFilters: false, stack: [], commTab: 'buddies', circleId: null, going: {},
       posts: this.data().POSTS, likes: {}, draft: '', chats: this.data().CHATS, chatDraft: '',
       buddyReq: {}, soloBuddy: {}, fb: { level: null, again: null, hidden: false }
     };
@@ -1049,7 +1044,7 @@ class Component extends DCLogic {
       pressed: on ? 'true' : 'false', btnLabel: on ? '✓ Going' : 'RSVP',
       toggle: () => this.setState({ rsvp: Object.assign({}, s.rsvp, { [ev.id]: !on }) }),
       btnStyle: 'font: inherit; flex: none; font-size: 13px; font-weight: 800; padding: 10px 14px; min-height: 40px; border-radius: 999px; cursor: pointer; ' + (on ? 'border: 1.5px solid #111111; background: #111111; color: #FFFFFF' : 'border: 0; background: ' + lime + '; color: #111111') }); });
-    const commTabs = [['circles', 'Circles'], ['buddies', 'Buddies']].map(([k, l]) => {
+    const commTabs = [['buddies', 'Buddies'], ['chat', 'Chat']].map(([k, l]) => {
       const on = s.commTab === k;
       return { label: l, selected: on ? 'true' : 'false', pick: () => this.setState({ commTab: k }),
         style: 'font: inherit; flex: 1; font-size: 13px; font-weight: 800; padding: 10px 6px; min-height: 40px; border-radius: 999px; border: 0; cursor: pointer; ' + (on ? 'background: #111111; color: #FFFFFF' : 'background: transparent; color: #767676') };
@@ -1122,7 +1117,7 @@ class Component extends DCLogic {
       ['home', 'Home', 'M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z'],
       ['discover', 'Discover', 'M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.2-4.2'],
       ['feed', 'Feed', 'M5 5h14v14H5zM5 10h14M10 10v9'],
-      ['circles', 'Circles', 'M8 11a3 3 0 1 0 0-.01M16.5 11.5a2.5 2.5 0 1 0 0-.01M3 19.5c.6-2.8 2.6-4.5 5-4.5s4.4 1.7 5 4.5M13.5 16.2c.9-.8 1.9-1.2 3-1.2 2 0 3.6 1.4 4 3.8'],
+      ['circles', 'Buddies', 'M8 11a3 3 0 1 0 0-.01M16.5 11.5a2.5 2.5 0 1 0 0-.01M3 19.5c.6-2.8 2.6-4.5 5-4.5s4.4 1.7 5 4.5M13.5 16.2c.9-.8 1.9-1.2 3-1.2 2 0 3.6 1.4 4 3.8'],
       ['circle', 'Me', 'M12 12a4 4 0 1 0 0-.01M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5']
     ];
     const tabs = tabDefs.map(([k, l, icon]) => {
@@ -1178,9 +1173,9 @@ class Component extends DCLogic {
       skipIntro: () => this.setState({ screen: 'home' }),
       goMatch: () => { this.slide = '60px'; setTimeout(() => this.setState({ screen: 'match' }), 140); }, matchBack: () => { this.slide = '-60px'; setTimeout(() => this.setState({ screen: 'discover', ran: false }), 140); }, goDiscover: () => setTimeout(() => this.setState({ screen: 'discover', type: 'All' }), 220), goCircle: go('circle'),
       goBack: () => { const st = s.stack.slice(); let to = st.pop() || 'home'; if (to === 'intro') to = 'home'; this.setState({ screen: to, stack: st, sheet: false }); },
-      goCommunity: () => setTimeout(() => this.setState({ screen: 'community', commTab: 'circles', stack: [] }), 220),
+      goCommunity: () => setTimeout(() => this.setState({ screen: 'community', commTab: 'buddies', stack: [] }), 220),
       circles, myCircles, noMyCircles: myCircles.length === 0, commTabs,
-      isEvents: false, commTitle: s.commTab === 'feed' ? 'Feed' : 'Circles', showCommTabs: s.commTab !== 'feed', isCircles: s.commTab === 'circles', isFeed: s.commTab === 'feed', isBuddies: s.commTab === 'buddies',
+      isEvents: false, commTitle: s.commTab === 'feed' ? 'Feed' : 'Buddies', showCommTabs: s.commTab !== 'feed', isCircles: false, isChatList: s.commTab === 'chat', chatList: (() => { const ks = Array.from(new Set(Object.keys(s.buddyReq).concat(Object.keys(s.chats || {}).filter((k) => D.PEOPLE[k] && k !== 'me')))); const list = ks.length ? ks : ['priya', 'lucas']; return list.map((k) => { const pp = D.PEOPLE[k]; const b = D.BUDDIES.find((x) => x.by === k); const pid = (b && b.prog) || 'p1'; const pr = D.P.find((x) => x.id === pid) || D.P[0]; const ms = (s.chats || {})[k]; const last = ms && ms.length ? (ms[ms.length - 1].t || ms[ms.length - 1].text) : 'Want to meet 10 minutes early at the entrance?'; return { name: pp.n, initial: pp.n.charAt(0), from: pp.from, prog: pr.title, last, avStyle: 'width: 48px; height: 48px; flex: none; border-radius: 999px; background: ' + pp.c + '; color: #111111; font-weight: 800; font-size: 17px; display: flex; align-items: center; justify-content: center', open: () => this.setState({ chatWith: k, chatProg: pid }) }; }); })(), isFeed: s.commTab === 'feed', isBuddies: s.commTab === 'buddies',
       homeEvents: events.slice(0, 2), events, creatorLabel: s.creator ? '✓ Applied' : 'Apply',
       creatorStyle: 'font: inherit; flex: none; font-size: 13px; font-weight: 800; padding: 10px 16px; min-height: 40px; border-radius: 999px; cursor: pointer; ' + (s.creator ? 'border: 1.5px solid ' + lime + '; background: transparent; color: ' + lime : 'border: 0; background: ' + lime + '; color: #111111'),
       toggleCreator: () => this.setState({ creator: !s.creator }), creatorPressed: s.creator ? 'true' : 'false',
@@ -1286,7 +1281,7 @@ class Component extends DCLogic {
       showSheet: s.sheet, sheetWhen: D.WEEK[sel.day].d + ' ' + D.WEEK[sel.day].n + ' Nov, ' + (s.applied[sel.id] || chosenSlot),
       closeSheet: () => this.setState({ sheet: false }),
       ...(() => { const bk = goingKeys[0] || 'lucas'; const pp = D.PEOPLE[bk]; return { hasBuddyMatch: buddyOn, bmName: pp.n + ' · ' + pp.from, bmInitial: pp.n.charAt(0), bmAvStyle: 'width: 40px; height: 40px; flex: none; border-radius: 999px; background: ' + pp.c + '; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center', openBuddyChat: () => this.setState({ sheet: false, chatWith: bk, chatProg: sel.id }) }; })(),
-      stats: [{ k: 'Sessions', v: String(Object.keys(s.applied).length) }, { k: 'Circles', v: String(myCircles.length) }, { k: 'Badges', v: String(badgeList.filter((b) => b.on).length) }],
+      stats: [{ k: 'Sessions', v: String(Object.keys(s.applied).length) }, { k: 'Buddies', v: String(Object.keys(s.buddyReq).length) }, { k: 'Badges', v: String(badgeList.filter((b) => b.on).length) }],
       badges: badgeList.map((b) => Object.assign({}, b, {
         style: 'border-radius: 18px; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; ' + (b.on ? 'background: #111111; color: #FFFFFF' : 'background: #F6F6F3; border: 0; color: #111111'),
         iconWrap: 'width: 38px; height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: ' + (b.on ? lime : '#F0F2EC'),
@@ -1315,7 +1310,7 @@ const T={
 'Hongdae':['弘大','Hongdae','홍대'],'Sinchon':['新村','Sinchon','신촌'],'Jongno':['钟路','Jongno','종로'],'Seongbuk':['城北','Seongbuk','성북'],'Itaewon':['梨泰院','Itaewon','이태원'],'Seongsu':['圣水','Seongsu','성수'],'Gangnam':['江南','Gangnam','강남'],'Jamsil':['蚕室','Jamsil','잠실'],
 'Yoga':['瑜伽','Yoga','요가'],'Pilates':['普拉提','Pilates','필라테스'],'Meditation':['冥想','Thiền','명상'],'Massage & Spa':['按摩与水疗','Massage & Spa','마사지 & 스파'],'Hiking':['徒步','Leo núi','등산'],'Running':['跑步','Chạy bộ','러닝'],'Barre':['芭杆','Barre','바레'],'Fitness':['健身','Thể hình','피트니스'],'Self-defense':['防身术','Tự vệ','호신술'],
 'Meet people':['认识朋友','Gặp gỡ mọi người','사람 만나기'],'De-stress':['减压','Giảm căng thẳng','스트레스 해소'],'Get fit':['塑形健身','Khỏe mạnh hơn','몸 만들기'],'Try Korean wellness':['体验韩国健康文化','Trải nghiệm wellness Hàn','한국 웰니스 체험'],'Korean wellness':['韩国健康文化','Wellness Hàn Quốc','한국 웰니스'],'Beginner-friendly only':['仅限新手友好','Chỉ lớp cho người mới','초보자용만'],
-'Home':['首页','Trang chủ','홈'],'Discover':['发现','Khám phá','탐색'],'Feed':['动态','Bảng tin','피드'],'Circles':['小组','Nhóm','서클'],'Me':['我的','Tôi','마이'],'Buddies':['搭子','Bạn đồng hành','버디'],
+'Home':['首页','Trang chủ','홈'],'Discover':['发现','Khám phá','탐색'],'Feed':['动态','Bảng tin','피드'],'Circles':['小组','Nhóm','서클'],'Me':['我的','Tôi','마이'],'Buddies':['搭子','Bạn đồng hành','버디'],'Chat':['聊天','Trò chuyện','채팅'],'Chats open when you send a buddy request or book with a buddy.':['发送搭子请求或与搭子预约后即可聊天。','Trò chuyện mở khi bạn gửi lời mời hoặc đặt lịch cùng bạn đồng hành.','버디 요청을 보내거나 버디와 예약하면 채팅이 열려요.'],
 'Hi':['你好','Chào','안녕하세요'],'Find your next session':['找到你的下一节课','Tìm buổi tập tiếp theo','다음 세션을 찾아보세요'],
 'Wells Match':['Wells 匹配','Wells Match','웰스 매치'],'Match':['匹配','Ghép','매치'],'Tell us what you feel like doing…':['告诉我们你想做什么…','Bạn muốn làm gì hôm nay…','하고 싶은 걸 알려주세요…'],
 "Today's pick":['今日推荐','Gợi ý hôm nay','오늘의 추천'],'Verified':['已认证','Đã xác minh','인증됨'],'Verified host · English OK':['认证主持人 · 支持英语','Host đã xác minh · Có tiếng Anh','인증 호스트 · 영어 가능'],
