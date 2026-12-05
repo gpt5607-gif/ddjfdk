@@ -1122,7 +1122,7 @@ class Component extends DCLogic {
     ];
     const tabs = tabDefs.map(([k, l, icon]) => {
       const on = k === 'feed' ? (s.screen === 'community' && s.commTab === 'feed') : k === 'circles' ? (s.screen === 'community' && s.commTab !== 'feed') : s.screen === k;
-      const goT = k === 'feed' || k === 'circles' ? () => { const O = ['home', 'discover', 'feed', 'circles', 'circle']; const cur = s.screen === 'community' ? (s.commTab === 'feed' ? 'feed' : 'circles') : s.screen; const a = O.indexOf(cur), b = O.indexOf(k); this.slide = (a < 0 || a === b) ? null : (b > a ? '60px' : '-60px'); setTimeout(() => this.setState({ screen: 'community', commTab: k === 'feed' ? 'feed' : 'circles', stack: [], composeOpen: false }), 140); } : null;
+      const goT = k === 'feed' || k === 'circles' ? () => { const O = ['home', 'discover', 'feed', 'circles', 'circle']; const cur = s.screen === 'community' ? (s.commTab === 'feed' ? 'feed' : 'circles') : s.screen; const a = O.indexOf(cur), b = O.indexOf(k); this.slide = (a < 0 || a === b) ? null : (b > a ? '60px' : '-60px'); setTimeout(() => this.setState({ screen: 'community', commTab: k === 'feed' ? 'feed' : 'buddies', stack: [], composeOpen: false }), 140); } : null;
       const onColor = dark ? lime : '#111111';
       const offColor = dark ? '#7D877A' : '#8A9286';
       return { label: l, icon, current: on ? 'page' : 'false', color: on ? '#111111' : offColor, go: goT || (() => setTimeout(go(k), 140)), circle: 'width: 38px; height: 38px; border-radius: 999px; display: flex; align-items: center; justify-content: center; transition: background-color .3s ease .05s; background: ' + (on ? '#DCFF7A' : 'transparent'),
